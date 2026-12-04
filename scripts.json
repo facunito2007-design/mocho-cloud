@@ -1,0 +1,17 @@
+[
+  {
+    "id": "velocidad-100",
+    "name": "Velocidad puntero 100",
+    "code": "settings put system pointer_speed 100"
+  },
+  {
+    "id": "velocidad-leer",
+    "name": "Leer velocidad puntero",
+    "code": "settings get system pointer_speed"
+  },
+  {
+    "id": "velocidad-normal",
+    "name": "Velocidad puntero normal",
+    "code": "settings put system pointer_speed 0"
+  }
+]
