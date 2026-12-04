@@ -2,6 +2,8 @@
 const http = require('node:http');
 const { execFile } = require('node:child_process');
 const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const PORT = Number(process.env.PORT || 3000);
 const API_TOKEN = process.env.MOCHO_API_TOKEN || '';
@@ -22,6 +24,16 @@ function authorized(req) {
 }
 const server = http.createServer((req, res) => {
   if (req.method === 'GET' && req.url === '/health') return send(res, 200, { ok: true, service: 'mocho-control-cloud' });
+  if (req.method === 'GET' && req.url === '/scripts') {
+    if (!authorized(req)) return send(res, 401, { error: 'Unauthorized' });
+    try {
+      const list = JSON.parse(fs.readFileSync(path.join(__dirname, 'scripts.json'), 'utf8'));
+      const scripts = (Array.isArray(list) ? list : [])
+        .filter(x => x && typeof x.id === 'string' && typeof x.name === 'string' && typeof x.code === 'string')
+        .map(x => ({ id: x.id, name: x.name, code: x.code }));
+      return send(res, 200, { scripts });
+    } catch (e) { return send(res, 500, { error: 'scripts.json invalido o ausente' }); }
+  }
   if (req.method !== 'POST' || req.url !== '/run') return send(res, 404, { error: 'Not found' });
   if (!authorized(req)) return send(res, 401, { error: 'Unauthorized' });
   let body = '';

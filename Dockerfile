@@ -1,6 +1,6 @@
 FROM node:20-alpine
 WORKDIR /app
-COPY package.json server.js ./
+COPY package.json server.js scripts.json ./
 ENV NODE_ENV=production
 USER node
 EXPOSE 3000
