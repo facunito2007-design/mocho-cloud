@@ -30,7 +30,7 @@ const server = http.createServer((req, res) => {
       const list = JSON.parse(fs.readFileSync(path.join(__dirname, 'scripts.json'), 'utf8'));
       const scripts = (Array.isArray(list) ? list : [])
         .filter(x => x && typeof x.id === 'string' && typeof x.name === 'string' && typeof x.code === 'string')
-        .map(x => ({ id: x.id, name: x.name, code: x.code }));
+        .map(x => ({ id: x.id, name: x.name, code: x.code, restore: typeof x.restore === 'string' ? x.restore : '' }));
       return send(res, 200, { scripts });
     } catch (e) { return send(res, 500, { error: 'scripts.json invalido o ausente' }); }
   }
@@ -46,7 +46,6 @@ const server = http.createServer((req, res) => {
     try { input = JSON.parse(body); } catch { return send(res, 400, { error: 'Invalid JSON' }); }
     if (typeof input.script !== 'string' || !input.script.trim()) return send(res, 400, { error: 'script is required' });
     if (Buffer.byteLength(input.script) > MAX_SCRIPT) return send(res, 413, { error: 'Script too large (max 16 KiB)' });
-    // The server runs as an unprivileged container user. Never deploy this process as root.
     execFile('/bin/sh', ['-c', input.script], { cwd: '/tmp', timeout: TIMEOUT_MS, maxBuffer: MAX_OUTPUT, env: { PATH: '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', HOME: '/tmp' } }, (err, stdout, stderr) => {
       const output = String(stdout || '').slice(0, MAX_OUTPUT);
       const error = String(stderr || '').slice(0, MAX_OUTPUT);
@@ -55,4 +54,4 @@ const server = http.createServer((req, res) => {
     });
   });
 });
-server.listen(PORT, '0.0.0.0', () => console.log(`Møçhø Cloud listening on ${PORT}`));
+server.listen(PORT, '0.0.0.0', () => console.log(`Mocho Cloud listening on ${PORT}`));
